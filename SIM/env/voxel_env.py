@@ -2,7 +2,7 @@ import gymnasium as gym
 import numpy as np
 from gymnasium import spaces
 
-from config import GRID_SIZE, OPERATION_TYPES
+from config import OPERATION_TYPES
 from env.accessibility import AccessibilityChecker
 from env.reward import RewardFunction
 from env.tool_model import ToolModel
@@ -26,7 +26,14 @@ class VoxelMachiningEnv(gym.Env):
     ):
         super().__init__()
 
-        self.N = int(stock_grid.shape[0])
+        if stock_grid.shape != target_grid.shape:
+            raise ValueError("stock_grid and target_grid must have the same shape")
+        if pmi_grid.shape[:3] != stock_grid.shape or pmi_grid.shape[3] != 2:
+            raise ValueError("pmi_grid must have shape stock_grid.shape + (2,)")
+
+        self.shape = tuple(int(v) for v in stock_grid.shape)
+        self.N = self.shape[0]
+        self.nx, self.ny, self.nz = self.shape
         self.stock = stock_grid.astype(np.uint8).copy()
         self.target = target_grid.astype(np.uint8).copy()
         self.pmi = pmi_grid.astype(np.float32).copy()
@@ -41,11 +48,11 @@ class VoxelMachiningEnv(gym.Env):
         self.access = AccessibilityChecker()
         self._op_names = list(OPERATION_TYPES.keys())
 
-        self.action_space = spaces.MultiDiscrete([self.N, self.N, len(OPERATION_TYPES)])
+        self.action_space = spaces.MultiDiscrete([self.nx, self.ny, len(OPERATION_TYPES)])
         self.observation_space = spaces.Box(
             low=0.0,
             high=1.0,
-            shape=(self.N, self.N, self.N, 3),
+            shape=(*self.shape, 3),
             dtype=np.float32,
         )
 
@@ -99,9 +106,8 @@ class VoxelMachiningEnv(gym.Env):
 
     def render(self):
         occupied = np.argwhere(self.current > 0)
-        image = np.zeros((self.N, self.N, 3), dtype=np.uint8)
+        image = np.zeros((self.nx, self.ny, 3), dtype=np.uint8)
         if occupied.size:
             heights = self.current.sum(axis=2)
-            image[:, :, 1] = np.clip(heights / self.N * 255, 0, 255).astype(np.uint8)
+            image[:, :, 1] = np.clip(heights / self.nz * 255, 0, 255).astype(np.uint8)
         return image
-
