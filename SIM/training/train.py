@@ -1,3 +1,10 @@
+import sys
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
 from stable_baselines3 import PPO
 from stable_baselines3.common.vec_env import DummyVecEnv
 
@@ -36,13 +43,14 @@ def train():
             n_steps=256,
             batch_size=64,
             verbose=1,
-            tensorboard_log=f"./logs/{label}/",
+            tensorboard_log=str(PROJECT_ROOT / "logs" / label),
         )
         model.learn(total_timesteps=TOTAL_TIMESTEPS)
-        model.save(f"./models/saved/ppo_{label}")
+        save_path = PROJECT_ROOT / "models" / "saved" / f"ppo_{label}"
+        save_path.parent.mkdir(parents=True, exist_ok=True)
+        model.save(save_path)
         print(f"Saved model for {label} PMI spec")
 
 
 if __name__ == "__main__":
     train()
-

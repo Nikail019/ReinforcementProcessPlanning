@@ -1,3 +1,10 @@
+import sys
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
 from stable_baselines3 import PPO
 
 from config import OPERATION_TYPES
@@ -15,7 +22,7 @@ def evaluate_and_compare():
 
     results = {}
     for label, part in [("tight", tight_part), ("loose", loose_part)]:
-        model = PPO.load(f"./models/saved/ppo_{label}")
+        model = PPO.load(PROJECT_ROOT / "models" / "saved" / f"ppo_{label}")
         env = VoxelMachiningEnv(
             part["stock_grid"], part["target_grid"], part["pmi_grid"]
         )
@@ -53,4 +60,3 @@ def evaluate_and_compare():
 
 if __name__ == "__main__":
     evaluate_and_compare()
-

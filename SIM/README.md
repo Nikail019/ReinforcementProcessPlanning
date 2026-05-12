@@ -73,6 +73,35 @@ This writes:
 previews/step2vox_target.png
 ```
 
+Render an animated voxel-removal episode:
+
+```bash
+python animate_episode.py \
+  --step2vox-npz /Users/nikail/Step2Vox/Square_Hole_voxel_semantic.npz \
+  --out previews/square_hole_machining_episode.gif \
+  --steps 30 \
+  --op ROUGHING \
+  --view layers
+```
+
+The default layer GIF shows three synchronized views per frame: current stock
+height, material removed, and material still remaining above the target.
+
+Render the layer maps plus a 3D isometric stock view:
+
+```bash
+python animate_episode.py \
+  --step2vox-npz /Users/nikail/Step2Vox/Square_Hole_voxel_semantic.npz \
+  --out previews/square_hole_combined_machining_episode.gif \
+  --steps 20 \
+  --op ROUGHING \
+  --view combined
+```
+
+Use `--view iso` for only the 3D isometric view. The 3D view renders visible
+surface voxels from the current stock so the changing cut is visible without
+drawing every interior voxel.
+
 PMI handling is intentionally pragmatic for now. Step2Vox stores PMI in the JSON
 sidecar as records linked to face/region IDs. The loader maps geometric
 tolerance records to the RL environment's coarse tolerance/finish classes and
